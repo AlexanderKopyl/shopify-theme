@@ -2,59 +2,122 @@
   <h2>{{ section.settings.my_text }}</h2>
 </div>
 
-<div class="services-list">
-  {% for block in section.blocks %}
-    <div class="service-item" {{ block.shopify_attributes }}>
-      {% if block.settings.service_image != blank %}
-        <div class="service-icon">
-          {{ block.settings.service_image | image_url: width: block.settings.image_width | image_tag: alt: block.settings.name }}
-        </div>
-      {% endif %}
-      <h3>{{ block.settings.service_name }}</h3>
-      {{ block.settings.service_description }}
+<style>
+    .slider-{{ section.id }} {
+        position: relative;
+    }
+    .slider-{{ section.id }} .slider-track {
+        display: flex;
+        gap: {{ section.settings.gap }}px;
+        overflow-x: auto;
+        scroll-snap-type: x mandatory;
+        scrollbar-width: none;
+        -ms-overflow-style: none;
+    }
+    .slider-{{ section.id }} .slider-track::-webkit-scrollbar {
+        display: none;
+    }
+    .slider-{{ section.id }} .slider-item {
+        flex: 0 0 calc(100% - {{ section.settings.gap }}px);
+        scroll-snap-align: start;
+    }
+    @media (min-width: 768px) {
+        .slider-{{ section.id }} .slider-item {
+            flex: 0 0 calc(50% - {{ section.settings.gap | divided_by: 2 }}px);
+        }
+    }
+    .slider-{{ section.id }} .slider-nav {
+        display: flex;
+        gap: 1rem;
+        margin-top: 1rem;
+    }
+    .slider-{{ section.id }} button {
+        padding: 0.5rem 1rem;
+        cursor: pointer;
+    }
+</style>
+
+<div class="slider-{{ section.id }}">
+    <div class="slider-track" id="Track-{{ section.id }}">
+        {% for block in section.blocks %}
+            <div class="slider-item" {{ block.shopify_attributes }}>
+                {% if block.settings.image %}
+                    {{ block.settings.image | image_url: width: 800 | image_tag }}
+                {% endif %}
+                {% if block.settings.title != blank %}
+                    <h3>{{ block.settings.title }}</h3>
+                {% endif %}
+                {% if block.settings.text != blank %}
+                    <p>{{ block.settings.text }}</p>
+                {% endif %}
+            </div>
+        {% endfor %}
     </div>
-  {% endfor %}
+    <div class="slider-nav">
+        <button type="button" id="Prev-{{ section.id }}">{{ 'sections.slider.previous' |  default: 'Previous' }}</button>
+        <button type="button" id="Next-{{ section.id }}">{{ 'sections.slider.next' | default: 'Next' }}</button>
+    </div>
 </div>
+
+<script>
+    (function() {
+        const track = document.getElementById('Track-{{ section.id }}');
+        const prev = document.getElementById('Prev-{{ section.id }}');
+        const next = document.getElementById('Next-{{ section.id }}');
+        const gap = {{ section.settings.gap }};
+
+        function getStep() {
+            const item = track.querySelector('.slider-item');
+            return item ? item.offsetWidth + gap : 0;
+        }
+
+        prev.addEventListener('click', () => {
+            track.scrollBy({ left: -getStep(), behavior: 'smooth' });
+        });
+
+        next.addEventListener('click', () => {
+            track.scrollBy({ left: getStep(), behavior: 'smooth' });
+        });
+    })();
+</script>
 
 {% schema %}
 {
   "name": "Hello World2 Section",
   "blocks": [
     {
-      "type": "service",
-      "name": "Услуга",
+      "type": "slide",
+      "name": "Slide",
       "settings": [
         {
           "type": "image_picker",
-          "id": "service_image",
-          "label": "Иконка услуги"
-        },
-        {
-          "type": "range",
-          "id": "image_width",
-          "min": 50,
-          "max": 300,
-          "step": 10,
-          "unit": "px",
-          "label": "Image width",
-          "default": 100
+          "id": "image",
+          "label": "Image"
         },
         {
           "type": "text",
-          "id": "service_name",
-          "label": "Название услуги",
-          "default": "Новая услуга"
+          "id": "title",
+          "label": "Title"
         },
         {
-          "type": "richtext",
-          "id": "service_description",
-          "label": "Описание услуги",
-          "default": "<p>Опишите вашу услугу здесь.</p>"
+          "type": "textarea",
+          "id": "text",
+          "label": "Text"
         }
       ]
     }
   ],
   "settings": [
+    {
+      "type": "range",
+      "id": "gap",
+      "min": 0,
+      "max": 50,
+      "step": 5,
+      "unit": "px",
+      "label": "Gap between slides",
+      "default": 20
+    },
     {
       "type": "text",
       "id": "my_text",
@@ -66,6 +129,16 @@
       "id": "bg_color",
       "label": "Background Color",
       "default": "#ffffff"
+    }
+  ],
+  "presets": [
+    {
+      "name": "Slider",
+      "blocks": [
+        { "type": "slide" },
+        { "type": "slide" },
+        { "type": "slide" }
+      ]
     }
   ]
 }
