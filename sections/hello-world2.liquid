@@ -1,0 +1,72 @@
+<div style="padding: 20px; border: 1px dashed #ccc; margin: 10px; background-color: {{ section.settings.bg_color }};">
+  <h2>{{ section.settings.my_text }}</h2>
+</div>
+
+<div class="services-list">
+  {% for block in section.blocks %}
+    <div class="service-item" {{ block.shopify_attributes }}>
+      {% if block.settings.service_image != blank %}
+        <div class="service-icon">
+          {{ block.settings.service_image | image_url: width: block.settings.image_width | image_tag: alt: block.settings.name }}
+        </div>
+      {% endif %}
+      <h3>{{ block.settings.service_name }}</h3>
+      {{ block.settings.service_description }}
+    </div>
+  {% endfor %}
+</div>
+
+{% schema %}
+{
+  "name": "Hello World2 Section",
+  "blocks": [
+    {
+      "type": "service",
+      "name": "Услуга",
+      "settings": [
+        {
+          "type": "image_picker",
+          "id": "service_image",
+          "label": "Иконка услуги"
+        },
+        {
+          "type": "range",
+          "id": "image_width",
+          "min": 50,
+          "max": 300,
+          "step": 10,
+          "unit": "px",
+          "label": "Image width",
+          "default": 100
+        },
+        {
+          "type": "text",
+          "id": "service_name",
+          "label": "Название услуги",
+          "default": "Новая услуга"
+        },
+        {
+          "type": "richtext",
+          "id": "service_description",
+          "label": "Описание услуги",
+          "default": "<p>Опишите вашу услугу здесь.</p>"
+        }
+      ]
+    }
+  ],
+  "settings": [
+    {
+      "type": "text",
+      "id": "my_text",
+      "label": "Текст заголовка",
+      "default": "Привет из Схемы!"
+    },
+    {
+      "type": "color",
+      "id": "bg_color",
+      "label": "Background Color",
+      "default": "#ffffff"
+    }
+  ]
+}
+{% endschema %}

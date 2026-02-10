@@ -1,0 +1,1 @@
+/Users/aleksandrkopyl/www/shopify/zoocomplex-theme-store/AGENTS.md
