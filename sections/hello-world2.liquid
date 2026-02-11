@@ -54,8 +54,8 @@
         {% endfor %}
     </div>
     <div class="slider-nav">
-        <button type="button" id="Prev-{{ section.id }}">{{ 'sections.slider.previous' |  default: 'Previous' }}</button>
-        <button type="button" id="Next-{{ section.id }}">{{ 'sections.slider.next' | default: 'Next' }}</button>
+        <button type="button" id="Prev-{{ section.id }}">{{ 'sections.slider.previous' | t |  default: 'Previous' }}</button>
+        <button type="button" id="Next-{{ section.id }}">{{ 'sections.slider.next' | t | default: 'Next' }}</button>
     </div>
 </div>
 
