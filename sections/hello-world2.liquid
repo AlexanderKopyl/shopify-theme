@@ -40,21 +40,47 @@
 <div class="slider-{{ section.id }}">
     <div class="slider-track" id="Track-{{ section.id }}">
         {% for block in section.blocks %}
-            <div class="slider-item" {{ block.shopify_attributes }}>
-                {% if block.settings.image %}
-                    {{ block.settings.image | image_url: width: 800 | image_tag }}
-                {% endif %}
-                {% if block.settings.title != blank %}
-                    <h3>{{ block.settings.title }}</h3>
-                {% endif %}
-                {% if block.settings.text != blank %}
-                    <p>{{ block.settings.text }}</p>
-                {% endif %}
-            </div>
+            {% assign service = block.settings.service %}
+
+            {%- comment -%}
+                ВАЖНО: Проверяем существование service ДО создания div.
+                Если этого не сделать, создаются пустые блоки шириной 0px,
+                и JS калькулятор шага (step) ломается (считает шаг равным 0).
+            {%- endcomment -%}
+
+            {% if service != blank %}
+                <div class="slider-item" {{ block.shopify_attributes }}>
+
+                    {%- comment -%} Вывод картинки {%- endcomment -%}
+                    {% if service.image_url.value != blank %}
+                        <img
+                                src="{{ service.image_url.value }}"
+                                alt="{{ service.title.value }}"
+                                style="width: 100%; height: 250px; object-fit: cover; border-radius: 8px; margin-bottom: 10px;"
+                                loading="lazy"
+                        >
+                    {% else %}
+                        <div style="width: 100%; height: 250px; background: #eee; border-radius: 8px; margin-bottom: 10px; display: flex; align-items: center; justify-content: center;">
+                            <span>No Photo</span>
+                        </div>
+                    {% endif %}
+
+                    {%- comment -%} Вывод текстов {%- endcomment -%}
+                    {% if service.title.value != blank %}
+                        <h3>{{ service.title.value }}</h3>
+                    {% endif %}
+
+                    {% if service.description.value != blank %}
+                        <p>{{ service.description.value }}</p>
+                    {% endif %}
+
+                </div>
+            {% endif %}
         {% endfor %}
     </div>
+
     <div class="slider-nav">
-        <button type="button" id="Prev-{{ section.id }}">{{ 'sections.slider.previous' | t |  default: 'Previous' }}</button>
+        <button type="button" id="Prev-{{ section.id }}">{{ 'sections.slider.previous' | t | default: 'Previous' }}</button>
         <button type="button" id="Next-{{ section.id }}">{{ 'sections.slider.next' | t | default: 'Next' }}</button>
     </div>
 </div>
@@ -86,23 +112,14 @@
   "name": "Hello World2 Section",
   "blocks": [
     {
-      "type": "slide",
-      "name": "Slide",
+      "type": "service",
+      "name": "Service",
       "settings": [
         {
-          "type": "image_picker",
-          "id": "image",
-          "label": "Image"
-        },
-        {
-          "type": "text",
-          "id": "title",
-          "label": "Title"
-        },
-        {
-          "type": "textarea",
-          "id": "text",
-          "label": "Text"
+          "type": "metaobject",
+          "id": "service",
+          "label": "Select Service",
+          "metaobject_type": "zoo_service"
         }
       ]
     }
@@ -135,9 +152,9 @@
     {
       "name": "Slider",
       "blocks": [
-        { "type": "slide" },
-        { "type": "slide" },
-        { "type": "slide" }
+        { "type": "service" },
+        { "type": "service" },
+        { "type": "service" }
       ]
     }
   ]
